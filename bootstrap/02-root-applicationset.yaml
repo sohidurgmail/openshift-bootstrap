@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: rhacm-gitops-appset
+  namespace: openshift-gitops
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev-cluster
+            components:
+              - name: gitops
+                path: base/gitops
+                namespace: openshift-gitops
+                syncWave: "0"
+              - name: rhacm
+                path: base/rhacm
+                namespace: open-cluster-management
+                syncWave: "1"
+              - name: policies
+                path: base/policies
+                namespace: open-cluster-management-policies
+                syncWave: "2"
+              - name: cert-manager
+                path: base/cert-manager
+                namespace: cert-manager
+                syncWave: "3"
+  template:
+    metadata:
+      name: '{{cluster}}-{{name}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.consulting.redhat.com/sorahman/rhacm-gitops-bootstrap.git
+        targetRevision: main
+        path: '{{path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+      syncOptions:
+        - CreateNamespace=true
+      ignoreDifferences:
+        - group: policy.open-cluster-management.io
+          kind: Policy
+          jsonPointers: ["/status"]
+        - group: cluster.open-cluster-management.io
+          kind: Placement
+          jsonPointers: ["/status"]
+        - group: cluster.open-cluster-management.io
+          kind: PlacementBinding
+          jsonPointers: ["/status"]
+    metadata:
+      labels:
+        app.kubernetes.io/instance: '{{cluster}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{syncWave}}'

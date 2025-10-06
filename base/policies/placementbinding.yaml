@@ -1,0 +1,15 @@
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: binding-all-clusters
+  namespace: open-cluster-management-policies
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+placementRef:
+  kind: Placement
+  apiGroup: cluster.open-cluster-management.io
+  name: placement-all-clusters
+subjects:
+  - kind: Policy
+    apiGroup: policy.open-cluster-management.io
+    name: policy-example

@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-cluster-policies
+  namespace: openshift-gitops
+spec:
+  destination:
+    namespace: open-cluster-management-policies
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    repoURL: https://gitlab.consulting.redhat.com/sorahman/rhacm-gitops-bootstrap.git
+    targetRevision: main
+    path: base/policies
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  ignoreDifferences:
+    - group: policy.open-cluster-management.io
+      kind: Policy
+      jsonPointers: ["/status"]
+    - group: cluster.open-cluster-management.io
+      kind: Placement
+      jsonPointers: ["/status"]
+    - group: cluster.open-cluster-management.io
+      kind: PlacementBinding
+      jsonPointers: ["/status"]

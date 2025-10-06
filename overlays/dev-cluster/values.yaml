@@ -1,0 +1,4 @@
+deployGitOps: true
+deployRHACM: true
+deployPolicies: true
+deployCertManager: false

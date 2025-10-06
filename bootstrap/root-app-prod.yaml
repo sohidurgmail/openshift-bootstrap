@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rhacm-gitops-dev
+  namespace: openshift-gitops
+spec:
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openshift-gitops
+  project: default
+  source:
+    repoURL: 'https://gitlab.consulting.redhat.com/sorahman/rhacm-gitops-bootstrap.git'
+    targetRevision: main
+    path: overlays/prod-cluster
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
