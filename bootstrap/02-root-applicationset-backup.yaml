@@ -20,7 +20,7 @@ spec:
         namespace: openshift-gitops
       project: default
       source:
-        repoURL: 'https://gitlab.consulting.redhat.com/sorahman/rhacm-gitops-bootstrap.git'
+        repoURL: 'https://github.com/sohidurgmail/openshift-bootstrap.git'
         targetRevision: main
         path: '{{path}}'
       syncPolicy:
